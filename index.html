@@ -1,466 +1,183 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Nikah Memories</title>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:wght@600&family=Mulish:wght@400;500;700&display=swap">
-  <style>
-    body {
-      margin: 0
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nikah Memories</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:wght@600&family=Mulish:wght@400;500;700&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
-    [hidden] {
-      display: none !important
-    }
-
-    img {
-      max-width: 100%
-    }
-
-    /* Layout: hanging lanterns, pointed-arch hero, upload panel, masonry album. Single light Nikah theme: ivory, emerald, gold. */
-    :root {
-      --bg: #fbf9f2;
-      --card: #ffffff;
-      --tint: #e8f1ea;
-      --ink: #173a30;
-      --muted: #566d64;
-      --emerald: #0f6b52;
-      --gold: #b8923a;
-      --line: #e3dcc6;
-      --disp: 'Cormorant Garamond', Georgia, serif;
-      --body: 'Mulish', system-ui, sans-serif;
-      color-scheme: light
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.6 var(--body)
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    .wrap {
-      max-width: 68rem;
-      margin: 0 auto;
-      padding-left: max(16px, env(safe-area-inset-left, 0px));
-      padding-right: max(16px, env(safe-area-inset-right, 0px))
-    }
-
-    h1,
-    h2 {
-      font-family: var(--disp);
-      font-weight: 400;
-      line-height: 1.25;
-      text-wrap: balance;
-      margin: 0
-    }
-
-    h2 {
-      font-size: 1.7rem;
-      color: var(--emerald)
-    }
-
-    .toran {
-      height: 84px;
-      overflow: hidden;
-      display: flex;
-      justify-content: center
-    }
-
-    .toran svg {
-      flex: none
-    }
-
-    header {
-      background: linear-gradient(var(--tint), var(--bg));
-      padding-bottom: 2rem
-    }
-
-    .arch {
-      max-width: 34rem;
-      margin: 1rem auto 0;
-      text-align: center
-    }
-
-    .arch .dome {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin-bottom: -1px
-    }
-
-    .arch .body {
-      background: var(--card);
-      border: 2px solid var(--gold);
-      border-top: 0;
-      border-radius: 0 0 18px 18px;
-      padding: 0 1.25rem 1.8rem
-    }
-
-    .arabic {
-      font-family: 'Amiri', serif;
-      color: var(--gold);
-      font-size: 1.5rem;
-      margin: 0 0 .4rem
-    }
-
-    h1 {
-      font-size: clamp(2.3rem, 9vw, 3.6rem);
-      color: var(--emerald)
-    }
-
-    .meta {
-      color: var(--muted);
-      margin: .4rem 0 0
-    }
-
-    main {
-      display: flex;
-      flex-direction: column;
-      gap: 2.2rem;
-      padding-block: 1.5rem 3rem
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: .9rem
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .6rem;
-      align-items: end
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      font-size: .85rem;
-      color: var(--muted);
-      flex: 1 1 11rem;
-      min-width: 0
-    }
-
-    input,
-    select {
-      font: inherit;
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem .65rem;
-      width: 100%
-    }
-
-    button,
-    .btn {
-      font: inherit;
-      font-weight: 500;
-      cursor: pointer;
-      border-radius: 99px;
-      border: 1px solid var(--emerald);
-      background: var(--emerald);
-      color: #fff;
-      padding: .5rem 1.2rem;
-      text-decoration: none;
-      display: inline-block
-    }
-
-    button.ghost,
-    .btn.ghost {
-      background: transparent;
-      color: var(--emerald)
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: default
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--gold);
-      outline-offset: 2px
-    }
-
-    .drop {
-      border: 2px dashed var(--gold);
-      border-radius: 12px;
-      padding: 1.4rem;
-      text-align: center;
-      background: #fdfaf0
-    }
-
-    .drop.over {
-      background: #f6edd2
-    }
-
-    .note {
-      font-size: .88rem;
-      color: var(--muted);
-      margin: 0
-    }
-
-    #status {
-      white-space: pre-line;
-      margin: 0;
-      color: var(--emerald);
-      font-weight: 500
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .45rem;
-      margin: .8rem 0 1rem
-    }
-
-    .chips button {
-      background: var(--card);
-      color: var(--ink);
-      border-color: var(--line);
-      padding: .3rem 1rem
-    }
-
-    .chips button[aria-pressed=true] {
-      background: var(--emerald);
-      border-color: var(--emerald);
-      color: #fff
-    }
-
-    .grid {
-      columns: 4 15rem;
-      column-gap: .9rem
-    }
-
-    .item {
-      break-inside: avoid;
-      margin: 0 0 .9rem;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden
-    }
-
-    .item .open {
-      display: block;
-      width: 100%;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: var(--tint);
-      color: var(--emerald);
-      min-height: 7rem
-    }
-
-    .item img,
-    .item video {
-      display: block;
-      width: 100%
-    }
-
-    .item a.open {
-      padding: 2rem 1rem;
-      text-align: center;
-      text-decoration: none;
-      font-weight: 700
-    }
-
-    .cap {
-      padding: .55rem .75rem;
-      font-size: .88rem;
-      display: flex;
-      justify-content: space-between;
-      gap: .5rem;
-      overflow-wrap: anywhere
-    }
-
-    .cap button {
-      background: none;
-      border: 0;
-      color: var(--muted);
-      padding: 0;
-      font-size: .85rem;
-      text-decoration: underline;
-      flex: none
-    }
-
-    .empty {
-      border: 1px solid var(--line);
-      border-radius: 50% 50% 14px 14px/40% 40% 14px 14px;
-      background: var(--card);
-      max-width: 22rem;
-      margin: 0 auto;
-      padding: 4rem 1.5rem 2rem;
-      text-align: center
-    }
-
-    dialog {
-      border: 0;
-      border-radius: 14px;
-      padding: .8rem;
-      background: var(--card);
-      color: var(--ink);
-      width: min(60rem, 94vw);
-      max-height: 94vh
-    }
-
-    dialog::backdrop {
-      background: rgba(12, 40, 32, .85)
-    }
-
-    #stage img,
-    #stage video {
-      display: block;
-      margin: 0 auto .7rem;
-      max-width: 100%;
-      max-height: 70vh
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      padding-block: 0 2rem;
-      font-family: var(--disp)
-    }
-  </style>
+/* Layout: hanging lanterns, pointed-arch hero, upload panel, masonry album. Single light Nikah theme: ivory, emerald, gold. */
+:root{--bg:#fbf9f2;--card:#ffffff;--tint:#e8f1ea;--ink:#173a30;--muted:#566d64;--emerald:#0f6b52;--gold:#b8923a;--line:#e3dcc6;
+--disp:'Cormorant Garamond',Georgia,serif;--body:'Mulish',system-ui,sans-serif;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+*{box-sizing:border-box}
+.wrap{max-width:68rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.25;text-wrap:balance;margin:0}
+h2{font-size:1.7rem;color:var(--emerald)}
+.toran{height:84px;overflow:hidden;display:flex;justify-content:center}
+.toran svg{flex:none}
+header{background:linear-gradient(var(--tint),var(--bg));padding-bottom:2rem}
+.arch{max-width:34rem;margin:1rem auto 0;text-align:center}
+.arch .dome{display:block;width:100%;height:auto;margin-bottom:-1px}
+.arch .body{background:var(--card);border:2px solid var(--gold);border-top:0;border-radius:0 0 18px 18px;padding:0 1.25rem 1.8rem}
+.arabic{font-family:'Amiri',serif;color:var(--gold);font-size:1.5rem;margin:0 0 .4rem}
+h1{font-size:clamp(2.3rem,9vw,3.6rem);color:var(--emerald)}
+.meta{color:var(--muted);margin:.4rem 0 0}
+main{display:flex;flex-direction:column;gap:2.2rem;padding-block:1.5rem 3rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);flex:1 1 11rem;min-width:0}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;width:100%}
+button,.btn{font:inherit;font-weight:500;cursor:pointer;border-radius:99px;border:1px solid var(--emerald);background:var(--emerald);color:#fff;padding:.5rem 1.2rem;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--emerald)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.drop{border:2px dashed var(--gold);border-radius:12px;padding:1.4rem;text-align:center;background:#fdfaf0}
+.drop.over{background:#f6edd2}
+.note{font-size:.88rem;color:var(--muted);margin:0}
+#status{white-space:pre-line;margin:0;color:var(--emerald);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0 1rem}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);padding:.3rem 1rem}
+.chips button[aria-pressed=true]{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.grid{columns:4 15rem;column-gap:.9rem}
+.item{break-inside:avoid;margin:0 0 .9rem;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.item .open{display:block;width:100%;padding:0;border:0;border-radius:0;background:var(--tint);color:var(--emerald);min-height:7rem}
+.item img,.item video{display:block;width:100%}
+.item a.open{padding:2rem 1rem;text-align:center;text-decoration:none;font-weight:700}
+.cap{padding:.55rem .75rem;font-size:.88rem;display:flex;justify-content:space-between;gap:.5rem;overflow-wrap:anywhere}
+.cap button{background:none;border:0;color:var(--muted);padding:0;font-size:.85rem;text-decoration:underline;flex:none}
+.empty{border:1px solid var(--line);border-radius:50% 50% 14px 14px/40% 40% 14px 14px;background:var(--card);max-width:22rem;margin:0 auto;padding:4rem 1.5rem 2rem;text-align:center}
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(12,40,32,.94);color:#fff;overflow:hidden}
+dialog::backdrop{background:transparent}
+#stage{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#stage::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always;padding:calc(env(safe-area-inset-top,0px) + 4.2rem) 12px calc(env(safe-area-inset-bottom,0px) + 6.5rem)}
+.slide img,.slide video{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:6px}
+.ctl{position:absolute;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;color:var(--emerald);border:2px solid var(--gold);font-size:1.7rem;line-height:1}
+#close{top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}
+#prev,#next{top:50%;margin-top:-22px}
+#prev{left:12px}#next{right:12px}
+.bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:.35rem;pointer-events:none}
+.bar>*{pointer-events:auto}
+#boxNote{margin:0;font-size:.9rem}
+@media (max-width:600px){#prev,#next{top:auto;margin:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:1}}
+footer{text-align:center;color:var(--muted);padding-block:0 2rem;font-family:var(--disp)}
+</style>
 </head>
-
 <body>
-  <header>
-    <div class="toran" id="toran" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="arch">
-        <svg class="dome" viewBox="0 0 400 150" aria-hidden="true">
-          <path d="M1 150C1 70 150 75 200 2C250 75 399 70 399 150" fill="#fff" stroke="#b8923a" stroke-width="2" />
-          <path d="M212 70a24 24 0 1 0 0 42a30 30 0 0 1 0-42z" fill="#b8923a" />
-          <path d="M222 80l3 8h8l-7 5 3 8-7-5-7 5 3-8-7-5h8z" fill="#b8923a" />
-        </svg>
-        <div class="body">
-          <p class="arabic" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا</p>
-          <h1>Nikah Memories</h1>
-          <p class="meta">May Allah bless this union with love and mercy.</p>
-        </div>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <section class="panel">
-      <div class="drop" id="drop">
-        <button type="button" id="pick">Upload photos / videos</button>
-        <input type="file" id="file" multiple accept="image/*,video/*" hidden>
-        <p class="note">Photos and videos. Each video up to 100 MB.</p>
-      </div>
-      <p class="note" id="noUp"></p>
-      <p id="status" role="status"></p>
-    </section>
-    <section>
-      <div class="grid" id="grid"></div>
-      <div class="empty" id="empty">
-        <h2>Waiting for the first memory</h2>
-        <p class="note">Photos and videos appear here as soon as they are uploaded.</p>
-      </div>
-    </section>
-  </main>
-  <footer>Two hearts, two families, one Nikah</footer>
-  <dialog id="box">
-    <div id="stage"></div>
-    <div class="row" style="justify-content:center"><button class="ghost" id="prev">Previous</button><button
-        class="ghost" id="next">Next</button><a class="btn" id="save">Download</a><button class="ghost"
-        id="close">Close</button></div>
-    <p class="note" id="boxNote" style="text-align:center"></p>
-  </dialog>
-  <script>
-    // ====== YAHAN APNI DO CHEEZEIN BHARO ======
-    const CLOUD_NAME = 'vtjuylet';
-    const UPLOAD_PRESET = 'nikah_upload';
-    // ==========================================
-    const TAG = 'nikah_album';
-    const $ = id => document.getElementById(id);
-    const el = (t, p) => Object.assign(document.createElement(t), p);
-    const say = t => $('status').textContent = t;
-    const ready = !CLOUD_NAME.startsWith('YOUR_') && !UPLOAD_PRESET.startsWith('YOUR_');
-    let items = [], at = 0, busy = false;
-    (function lanterns() {
-      let s = '<svg width="1600" height="84" viewBox="0 0 1600 84">';
-      for (let x = 20, i = 0; x < 1600; x += 60, i++) {
-        const y = i % 2 ? 20 : 38;
-        s += `<path d="M${x} 0V${y}" stroke="#b8923a"/>`;
-        s += i % 2 ? `<path d="M${x} ${y}l3 8h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z" fill="#b8923a"/>`
-          : `<path d="M${x - 7} ${y + 8}q7-12 14 0z M${x - 10} ${y + 10}h20l-4 24h-12z" fill="#0f6b52" stroke="#b8923a" stroke-width="1.5"/><ellipse cx="${x}" cy="${y + 22}" rx="3" ry="7" fill="#f4d98a"/><circle cx="${x}" cy="${y + 39}" r="3" fill="#b8923a"/>`
-      }
-      $('toran').innerHTML = s + '</svg>'
-    })();
+<header>
+ <div class="toran" id="toran" aria-hidden="true"></div>
+ <div class="wrap"><div class="arch">
+  <svg class="dome" viewBox="0 0 400 150" aria-hidden="true"><path d="M1 150C1 70 150 75 200 2C250 75 399 70 399 150" fill="#fff" stroke="#b8923a" stroke-width="2"/><path d="M212 70a24 24 0 1 0 0 42a30 30 0 0 1 0-42z" fill="#b8923a"/><path d="M222 80l3 8h8l-7 5 3 8-7-5-7 5 3-8-7-5h8z" fill="#b8923a"/></svg>
+  <div class="body">
+   <p class="arabic" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا</p>
+   <h1>Nikah Memories</h1>
+   <p class="meta">May Allah bless this union with love and mercy.</p>
+  </div>
+ </div></div>
+</header>
+<main class="wrap">
+ <section class="panel">
+  <div class="drop" id="drop">
+   <button type="button" id="pick">Upload photos / videos</button>
+   <input type="file" id="file" multiple accept="image/*,video/*" hidden>
+   <p class="note">Photos and videos. Each video up to 100 MB.</p>
+  </div>
+  <p class="note" id="noUp"></p>
+  <p id="status" role="status"></p>
+ </section>
+ <section>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"><h2>Waiting for the first memory</h2><p class="note">Photos and videos appear here as soon as they are uploaded.</p></div>
+ </section>
+</main>
+<footer>Two hearts, two families, one Nikah</footer>
+<dialog id="box" aria-label="Photo viewer">
+ <div id="stage"></div>
+ <button type="button" class="ctl" id="close" aria-label="Close">&#215;</button>
+ <button type="button" class="ctl" id="prev" aria-label="Previous">&#8249;</button>
+ <button type="button" class="ctl" id="next" aria-label="Next">&#8250;</button>
+ <div class="bar"><p id="boxNote"></p><a class="btn" id="save">Download</a></div>
+</dialog>
+<script>
+// ====== YAHAN APNI DO CHEEZEIN BHARO ======
+const CLOUD_NAME    = 'vtjuylet';
+const UPLOAD_PRESET = 'nikah_upload';
+// ==========================================
+const TAG='nikah_album';
+const $=id=>document.getElementById(id);
+const el=(t,p)=>Object.assign(document.createElement(t),p);
+const say=t=>$('status').textContent=t;
+const ready=!CLOUD_NAME.startsWith('YOUR_')&&!UPLOAD_PRESET.startsWith('YOUR_');
+let items=[],at=0,busy=false;
+(function lanterns(){let s='<svg width="1600" height="84" viewBox="0 0 1600 84">';
+for(let x=20,i=0;x<1600;x+=60,i++){const y=i%2?20:38;
+s+=`<path d="M${x} 0V${y}" stroke="#b8923a"/>`;
+s+=i%2?`<path d="M${x} ${y}l3 8h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z" fill="#b8923a"/>`
+:`<path d="M${x-7} ${y+8}q7-12 14 0z M${x-10} ${y+10}h20l-4 24h-12z" fill="#0f6b52" stroke="#b8923a" stroke-width="1.5"/><ellipse cx="${x}" cy="${y+22}" rx="3" ry="7" fill="#f4d98a"/><circle cx="${x}" cy="${y+39}" r="3" fill="#b8923a"/>`}
+$('toran').innerHTML=s+'</svg>'})();
 
 
-    const url = (m, tr, ext) => `https://res.cloudinary.com/${CLOUD_NAME}/${m.type}/upload/${tr}/v${m.version}/${encodeURI(m.public_id)}.${ext || m.format}`;
-    const thumb = m => m.type === 'video' ? url(m, 'so_0,c_limit,w_600,q_auto', 'jpg') : url(m, 'c_limit,w_600,q_auto,f_auto');
-    const full = m => m.type === 'video' ? url(m, 'q_auto', 'mp4') : url(m, 'c_limit,w_2000,q_auto,f_auto');
-    function render() {
-      $('grid').replaceChildren(...items.map((m, i) => {
-        const f = el('figure', { className: 'item' }), b = el('button', { className: 'open', type: 'button' });
-        b.setAttribute('aria-label', 'View larger'); b.append(el('img', { src: thumb(m), loading: 'lazy', alt: 'Wedding photo' }));
-        if (m.type === 'video') b.append(el('div', { textContent: '▶ Video' })); b.onclick = () => { at = i; draw(); $('box').showModal() }; f.append(b); return f
-      }));
-      $('empty').hidden = items.length > 0;
-    }
-    function draw() {
-      const m = items[at]; $('stage').replaceChildren(m.type === 'video' ? el('video', { src: full(m), controls: true, playsInline: true }) : el('img', { src: full(m), alt: 'Wedding photo' }));
-      $('save').href = url(m, 'fl_attachment')
-    }
-    const step = d => { at = (at + d + items.length) % items.length; draw() };
-    $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('close').onclick = () => $('box').close(); $('box').onclose = () => $('stage').replaceChildren();
-    function merge(list) {
-      const map = new Map(items.map(m => [m.type + m.public_id, m])); list.forEach(m => map.set(m.type + m.public_id, m));
-      items = [...map.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); render()
-    }
-    async function load() {
-      for (const type of ['image', 'video']) {
-        try {
-          const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${type}/list/${TAG}.json?t=${Date.now()}`);
-          if (r.ok) merge((await r.json()).resources.map(m => ({ ...m, type })));
-          else if (r.status === 401) say('Album is blocked. In Cloudinary Security settings, untick "Resource list".');
-        } catch (e) { say('The album could not load. Check your internet and refresh.') }
-      }
-    }
-    async function shrink(f) {
-      const bmp = await createImageBitmap(f), k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
-      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
-    }
-    async function upload(files) {
-      if (!ready) return say('Setup incomplete: add CLOUD_NAME and UPLOAD_PRESET in index.html.');
-      if (busy || !files.length) return; busy = true; $('pick').disabled = true; let n = 0; const bad = [];
-      for (const f of files) {
-        say(`Uploading ${n + bad.length + 1} of ${files.length}…`);
-        try {
-          const type = f.type.startsWith('video/') ? 'video' : 'image';
-          if (type === 'video' && f.size > 100e6) throw new Error('video is over 100 MB');
-          const data = new FormData(); data.append('file', type === 'image' && f.size > 10e6 ? await shrink(f) : f); data.append('upload_preset', UPLOAD_PRESET); data.append('tags', TAG);
-          const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${type}/upload`, { method: 'POST', body: data }), j = await r.json();
-          if (!r.ok) throw new Error(j.error?.message || 'upload failed');
-          merge([{ ...j, type }]); n++;
-        } catch (e) { bad.push(f.name + ': ' + e.message) }
-      }
-      say(`${n} uploaded.` + (bad.length ? '\nNot uploaded:\n' + bad.join('\n') : '')); busy = false; $('pick').disabled = false; $('file').value = '';
-    }
-    $('pick').onclick = () => ready ? $('file').click() : upload([]);
-    $('file').onchange = e => upload([...e.target.files]);
-    const dz = $('drop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over') }; dz.ondragleave = () => dz.classList.remove('over');
-    dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); upload([...e.dataTransfer.files]) };
-    $('noUp').hidden = true;
-    if (ready) { load(); setInterval(() => { if (!document.hidden && !$('box').open) load() }, 90000) } else say('Setup incomplete: add CLOUD_NAME and UPLOAD_PRESET in index.html.');
-  </script>
+const url=(m,tr,ext)=>`https://res.cloudinary.com/${CLOUD_NAME}/${m.type}/upload/${tr}/v${m.version}/${encodeURI(m.public_id)}.${ext||m.format}`;
+const thumb=m=>m.type==='video'?url(m,'so_0,c_limit,w_600,q_auto','jpg'):url(m,'c_limit,w_600,q_auto,f_auto');
+const full=m=>m.type==='video'?url(m,'q_auto','mp4'):url(m,'c_limit,w_2000,q_auto,f_auto');
+function render(){
+ $('grid').replaceChildren(...items.map((m,i)=>{
+  const f=el('figure',{className:'item'}),b=el('button',{className:'open',type:'button'});
+  b.setAttribute('aria-label','View larger');b.append(el('img',{src:thumb(m),loading:'lazy',alt:'Wedding photo'}));
+  if(m.type==='video')b.append(el('div',{textContent:'▶ Video'}));b.onclick=()=>show(i);f.append(b);return f}));
+ $('empty').hidden=items.length>0;
+}
+const list=()=>items.map(m=>({...m,v:m.type==='video'}));
+function media(m){return m.v?el('video',{src:full(m),controls:true,playsInline:true,preload:'metadata'}):el('img',{src:full(m),alt:'Wedding photo',draggable:false})}
+function sync(){const l=list(),s=[...$('stage').children];
+ s.forEach((d,i)=>{const near=Math.abs(i-at)<=1;if(near&&!d.firstChild)d.append(media(l[i]));if(!near)d.replaceChildren();if(i!==at)d.querySelector('video')?.pause()});
+ $('boxNote').textContent=(at+1)+' / '+l.length;$('prev').hidden=$('next').hidden=l.length<2;$('save').href=url(l[at],'fl_attachment')}
+function go(i,smooth){const n=list().length;at=(i+n)%n;sync();$('stage').scrollTo({left:at*$('stage').clientWidth,behavior:smooth?'smooth':'instant'})}
+function show(i){$('stage').replaceChildren(...list().map(()=>el('div',{className:'slide'})));$('box').showModal();document.documentElement.style.overflow='hidden';go(i)}
+const step=d=>{const n=list().length,t=(at+d+n)%n;go(t,Math.abs(t-at)===1)};
+let timer;$('stage').onscroll=()=>{clearTimeout(timer);timer=setTimeout(()=>{const w=$('stage').clientWidth;if(!$('box').open||!w)return;const i=Math.round($('stage').scrollLeft/w);if(i!==at&&i<list().length){at=i;sync()}},120)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>$('box').close();
+$('stage').onclick=e=>{if(e.target===$('stage')||e.target.classList.contains('slide'))$('box').close()};
+$('box').onclose=()=>{$('stage').replaceChildren();document.documentElement.style.overflow=''};
+$('box').onkeydown=e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}};
+addEventListener('resize',()=>{if($('box').open)$('stage').scrollTo({left:at*$('stage').clientWidth,behavior:'instant'})});
+function merge(list){const map=new Map(items.map(m=>[m.type+m.public_id,m]));list.forEach(m=>map.set(m.type+m.public_id,m));
+ items=[...map.values()].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));render()}
+async function load(){
+ for(const type of ['image','video']){
+  try{const r=await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${type}/list/${TAG}.json?t=${Date.now()}`);
+   if(r.ok)merge((await r.json()).resources.map(m=>({...m,type})));
+   else if(r.status===401)say('Album is blocked. In Cloudinary Security settings, untick "Resource list".');
+  }catch(e){say('The album could not load. Check your internet and refresh.')}
+ }
+}
+async function shrink(f){
+ const bmp=await createImageBitmap(f),k=Math.min(1,3000/Math.max(bmp.width,bmp.height)),c=el('canvas',{width:Math.round(bmp.width*k),height:Math.round(bmp.height*k)});
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+}
+async function upload(files){
+ if(!ready)return say('Setup incomplete: add CLOUD_NAME and UPLOAD_PRESET in index.html.');
+ if(busy||!files.length)return;busy=true;$('pick').disabled=true;let n=0;const bad=[];
+ for(const f of files){say(`Uploading ${n+bad.length+1} of ${files.length}…`);
+  try{const type=f.type.startsWith('video/')?'video':'image';
+   if(type==='video'&&f.size>100e6)throw new Error('video is over 100 MB');
+   const data=new FormData();data.append('file',type==='image'&&f.size>10e6?await shrink(f):f);data.append('upload_preset',UPLOAD_PRESET);data.append('tags',TAG);
+   const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${type}/upload`,{method:'POST',body:data}),j=await r.json();
+   if(!r.ok)throw new Error(j.error?.message||'upload failed');
+   merge([{...j,type}]);n++;
+  }catch(e){bad.push(f.name+': '+e.message)}
+ }
+ say(`${n} uploaded.`+(bad.length?'\nNot uploaded:\n'+bad.join('\n'):''));busy=false;$('pick').disabled=false;$('file').value='';
+}
+$('pick').onclick=()=>ready?$('file').click():upload([]);
+$('file').onchange=e=>upload([...e.target.files]);
+const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');upload([...e.dataTransfer.files])};
+$('noUp').hidden=true;
+if(ready){load();setInterval(()=>{if(!document.hidden&&!$('box').open)load()},90000)}else say('Setup incomplete: add CLOUD_NAME and UPLOAD_PRESET in index.html.');
+</script>
 </body>
-
 </html>
