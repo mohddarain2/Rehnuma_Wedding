@@ -1,45 +1,25 @@
 <!doctype html>
-<html>
+<html lang="en">
 
 <head>
-  <meta charset=utf8>
-  <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nikah Memories</title>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:wght@600&family=Mulish:wght@400;500;700&display=swap">
   <style>
-    :root {
-      color-scheme: light;
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px)
-    }
-
-    html {
-      scroll-padding-top: env(safe-area-inset-top, 0px)
-    }
-
     body {
-      margin: 0;
-      padding: 0;
-      font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #fff;
-      color: #000
+      margin: 0
+    }
+
+    [hidden] {
+      display: none !important
     }
 
     img {
       max-width: 100%
     }
 
-    [hidden]:not([hidden=until-found i]) {
-      display: none !important
-    }
-  </style>
-</head>
-
-<body>
-  <title>Nikah Memories</title>
-  <meta name="claude:viewport-fit-sides" content="cover">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:wght@600&family=Mulish:wght@400;500;700&display=swap">
-  <style>
     /* Layout: hanging lanterns, pointed-arch hero, upload panel, masonry album. Single light Nikah theme: ivory, emerald, gold. */
     :root {
       --bg: #fbf9f2;
@@ -355,6 +335,9 @@
       font-family: var(--disp)
     }
   </style>
+</head>
+
+<body>
   <header>
     <div class="toran" id="toran" aria-hidden="true"></div>
     <div class="wrap">
@@ -367,7 +350,7 @@
         <div class="body">
           <p class="arabic" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا</p>
           <h1>Nikah Memories</h1>
-          <p class="meta">2026 DarainMay Allah bless this union with love and mercy.</p>
+          <p class="meta">May Allah bless this union with love and mercy.</p>
         </div>
       </div>
     </div>
@@ -376,10 +359,10 @@
     <section class="panel">
       <div class="drop" id="drop">
         <button type="button" id="pick">Upload photos / videos</button>
-        <input type="file" id="file" multiple accept="image/*,video/mp4,video/webm" hidden>
-        <p class="note">Videos must be MP4 or WebM, up to 20 MB.</p>
+        <input type="file" id="file" multiple accept="image/*,video/*" hidden>
+        <p class="note">Photos and videos. Each video up to 100 MB.</p>
       </div>
-      <p class="note" id="noUp">Checking upload access…</p>
+      <p class="note" id="noUp"></p>
       <p id="status" role="status"></p>
     </section>
     <section>
@@ -394,14 +377,21 @@
   <dialog id="box">
     <div id="stage"></div>
     <div class="row" style="justify-content:center"><button class="ghost" id="prev">Previous</button><button
-        class="ghost" id="next">Next</button><button id="save" hidden>Download</button><button class="ghost"
+        class="ghost" id="next">Next</button><a class="btn" id="save">Download</a><button class="ghost"
         id="close">Close</button></div>
     <p class="note" id="boxNote" style="text-align:center"></p>
   </dialog>
   <script>
+    // ====== YAHAN APNI DO CHEEZEIN BHARO ======
+    const CLOUD_NAME = 'vtjuylet';
+    const UPLOAD_PRESET = 'nikah_upload';
+    // ==========================================
+    const TAG = 'nikah_album';
     const $ = id => document.getElementById(id);
-    let items = [], db, assets, downloads, me = null, admin = false, canWrite = true, shown = [], at = 0;
-
+    const el = (t, p) => Object.assign(document.createElement(t), p);
+    const say = t => $('status').textContent = t;
+    const ready = !CLOUD_NAME.startsWith('YOUR_') && !UPLOAD_PRESET.startsWith('YOUR_');
+    let items = [], at = 0, busy = false;
     (function lanterns() {
       let s = '<svg width="1600" height="84" viewBox="0 0 1600 84">';
       for (let x = 20, i = 0; x < 1600; x += 60, i++) {
@@ -413,86 +403,64 @@
       $('toran').innerHTML = s + '</svg>'
     })();
 
-    const say = t => $('status').textContent = t;
-    const src = m => /^[\w-]+$/.test(m.asset || '') ? '/_blob/' + m.asset : '';
-    function el(tag, props) { return Object.assign(document.createElement(tag), props) }
 
+    const url = (m, tr, ext) => `https://res.cloudinary.com/${CLOUD_NAME}/${m.type}/upload/${tr}/v${m.version}/${encodeURI(m.public_id)}.${ext || m.format}`;
+    const thumb = m => m.type === 'video' ? url(m, 'so_0,c_limit,w_600,q_auto', 'jpg') : url(m, 'c_limit,w_600,q_auto,f_auto');
+    const full = m => m.type === 'video' ? url(m, 'q_auto', 'mp4') : url(m, 'c_limit,w_2000,q_auto,f_auto');
     function render() {
-      shown = items;
-      $('grid').replaceChildren(...shown.map((m, i) => {
-        const f = el('figure', { className: 'item' }); let o;
-        o = el('button', { className: 'open', type: 'button' }); o.setAttribute('aria-label', 'View larger');
-        const x = m.kind === 'video' ? el('video', { src: src(m) + '#t=0.1', preload: 'metadata', muted: true, playsInline: true }) : el('img', { src: src(m), loading: 'lazy', alt: 'Wedding photo' });
-        x.onerror = () => o.textContent = 'This file could not load here'; o.append(x); if (m.kind === 'video') o.append(el('div', { textContent: '▶ Video' })); o.onclick = () => show(i);
-        const c = el('figcaption', { className: 'cap' });
-        c.append(el('span'));
-        if (admin || (me && m.by === me)) {
-          const d = el('button', { type: 'button', textContent: 'Delete' });
-          d.onclick = async () => {
-            if (d.textContent === 'Delete') { d.textContent = 'Confirm delete?'; return }
-            try { await db.doc('memories/' + m.id).delete(); if (m.asset && assets) await assets.delete(m.asset) } catch (e) { say('Could not delete. Please try again.') }
-          }; c.append(d)
-        }
-        f.append(o); if (c.children.length > 1) f.append(c); return f
+      $('grid').replaceChildren(...items.map((m, i) => {
+        const f = el('figure', { className: 'item' }), b = el('button', { className: 'open', type: 'button' });
+        b.setAttribute('aria-label', 'View larger'); b.append(el('img', { src: thumb(m), loading: 'lazy', alt: 'Wedding photo' }));
+        if (m.type === 'video') b.append(el('div', { textContent: '▶ Video' })); b.onclick = () => { at = i; draw(); $('box').showModal() }; f.append(b); return f
       }));
-      $('empty').hidden = shown.length > 0;
+      $('empty').hidden = items.length > 0;
     }
-    function show(i) {
-      const list = shown.filter(m => m.asset); let m = shown[i]; at = list.indexOf(m); draw(list); if (!$('box').open) $('box').showModal();
+    function draw() {
+      const m = items[at]; $('stage').replaceChildren(m.type === 'video' ? el('video', { src: full(m), controls: true, playsInline: true }) : el('img', { src: full(m), alt: 'Wedding photo' }));
+      $('save').href = url(m, 'fl_attachment')
     }
-    function draw(list) { const m = list[at]; $('stage').replaceChildren(m.kind === 'video' ? el('video', { src: src(m), controls: true, playsInline: true }) : el('img', { src: src(m), alt: 'Wedding photo' })); $('boxNote').textContent = '' }
-    function step(d) { const l = shown.filter(m => m.asset); if (!l.length) return; at = (at + d + l.length) % l.length; draw(l) }
-    $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('close').onclick = () => $('box').close();
-    $('box').onclose = () => $('stage').replaceChildren();
-    $('box').onkeydown = e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1) };
-    $('save').onclick = async () => {
-      const m = shown.filter(x => x.asset)[at]; try {
-        const b = await (await fetch(src(m))).blob();
-        const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); await downloads.save({ filename: 'nikah-' + m.id + '.' + ext, data: b })
-      } catch (e) { $('boxNote').textContent = 'Download failed.' }
-    };
-
-    async function shrink(file) {
-      if (file.type === 'image/gif') return file;
-      let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }) } catch (e) { throw new Error('this photo format could not be opened. Convert it to JPG') }
-      const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)), c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
-      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
-      return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('the photo could not be processed')), 'image/jpeg', .85));
+    const step = d => { at = (at + d + items.length) % items.length; draw() };
+    $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('close').onclick = () => $('box').close(); $('box').onclose = () => $('stage').replaceChildren();
+    function merge(list) {
+      const map = new Map(items.map(m => [m.type + m.public_id, m])); list.forEach(m => map.set(m.type + m.public_id, m));
+      items = [...map.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); render()
     }
-    const meta = () => ({ by: me || '', at: Date.now() });
-    let busy = false;
+    async function load() {
+      for (const type of ['image', 'video']) {
+        try {
+          const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${type}/list/${TAG}.json?t=${Date.now()}`);
+          if (r.ok) merge((await r.json()).resources.map(m => ({ ...m, type })));
+          else if (r.status === 401) say('Album is blocked. In Cloudinary Security settings, untick "Resource list".');
+        } catch (e) { say('The album could not load. Check your internet and refresh.') }
+      }
+    }
+    async function shrink(f) {
+      const bmp = await createImageBitmap(f), k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
+    }
     async function upload(files) {
-      if (busy || !assets || !db || !files.length) return; busy = true; $('pick').disabled = true;
-      const base = meta(), bad = []; let n = 0;
+      if (!ready) return say('Setup incomplete: add CLOUD_NAME and UPLOAD_PRESET in index.html.');
+      if (busy || !files.length) return; busy = true; $('pick').disabled = true; let n = 0; const bad = [];
       for (const f of files) {
         say(`Uploading ${n + bad.length + 1} of ${files.length}…`);
         try {
-          const video = f.type.startsWith('video/');
-          if (video && !['video/mp4', 'video/webm'].includes(f.type)) throw new Error('only MP4 or WebM videos are supported');
-          if (video && f.size > 20 * 1024 * 1024) throw new Error('video is over 20 MB. Please compress it');
-          const blob = video ? f : await shrink(f);
-          const r = await assets.upload(blob);
-          await db.collection('memories').doc().set({ ...base, kind: video ? 'video' : 'photo', asset: r.id }); n++;
-        } catch (e) { const why = { quota_or_state: 'storage is full', too_large: 'file is too large', unsupported_type: 'this file type is not supported', rate_limited: 'please wait a moment and try again' }[e.code] || (e.code ? 'upload failed' : e.message); bad.push(f.name + ': ' + why) }
+          const type = f.type.startsWith('video/') ? 'video' : 'image';
+          if (type === 'video' && f.size > 100e6) throw new Error('video is over 100 MB');
+          const data = new FormData(); data.append('file', type === 'image' && f.size > 10e6 ? await shrink(f) : f); data.append('upload_preset', UPLOAD_PRESET); data.append('tags', TAG);
+          const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${type}/upload`, { method: 'POST', body: data }), j = await r.json();
+          if (!r.ok) throw new Error(j.error?.message || 'upload failed');
+          merge([{ ...j, type }]); n++;
+        } catch (e) { bad.push(f.name + ': ' + e.message) }
       }
       say(`${n} uploaded.` + (bad.length ? '\nNot uploaded:\n' + bad.join('\n') : '')); busy = false; $('pick').disabled = false; $('file').value = '';
     }
-    $('pick').onclick = () => { if (assets && db && canWrite) $('file').click(); else say($('noUp').textContent) };
+    $('pick').onclick = () => ready ? $('file').click() : upload([]);
     $('file').onchange = e => upload([...e.target.files]);
     const dz = $('drop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over') }; dz.ondragleave = () => dz.classList.remove('over');
     dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); upload([...e.dataTransfer.files]) };
-    (async () => {
-      if (!window.claude) { $('noUp').textContent = 'Uploading is not available in this preview. Open the website from its claude.ai link while signed in.'; return }
-      const [d, a, u, dl] = await Promise.all(['db', 'assets', 'user', 'downloads'].map(n => claude.use(n)));
-      db = d; assets = a; downloads = dl;
-      if (u) { me = await u.id(); admin = await u.canEdit(); canWrite = (await u.can('data.write')) !== false }
-      if (!db) { $('noUp').textContent = 'Sign in to view and add to the album.'; return }
-      $('save').hidden = !downloads;
-      $('noUp').hidden = !!(assets && canWrite); $('noUp').textContent = 'Your account cannot upload here. Please send your photos to the website owner.';
-      db.collection('memories').onSnapshot(s => { items = s.docs.map(x => ({ ...x.data(), id: x.id })).filter(x => x.asset).sort((a, b) => b.at - a.at); render() }, () => say('The album could not load. Please reopen the page.'));
-    })();
+    $('noUp').hidden = true;
+    if (ready) { load(); setInterval(() => { if (!document.hidden && !$('box').open) load() }, 90000) } else say('Setup incomplete: add CLOUD_NAME and UPLOAD_PRESET in index.html.');
   </script>
-
 </body>
 
 </html>
