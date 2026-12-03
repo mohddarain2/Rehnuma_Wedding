@@ -367,14 +367,14 @@
         <div class="body">
           <p class="arabic" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا</p>
           <h1>Nikah Memories</h1>
-          <p class="meta">May Allah bless this union with love and mercy.</p>
+          <p class="meta">2026 DarainMay Allah bless this union with love and mercy.</p>
         </div>
       </div>
     </div>
   </header>
   <main class="wrap">
     <section class="panel">
-      <div class="drop" id="drop" hidden>
+      <div class="drop" id="drop">
         <button type="button" id="pick">Upload photos / videos</button>
         <input type="file" id="file" multiple accept="image/*,video/mp4,video/webm" hidden>
         <p class="note">Videos must be MP4 or WebM, up to 20 MB.</p>
@@ -415,22 +415,22 @@
 
     const say = t => $('status').textContent = t;
     const src = m => /^[\w-]+$/.test(m.asset || '') ? '/_blob/' + m.asset : '';
-    function el(tag, props) {return Object.assign(document.createElement(tag), props)}
+    function el(tag, props) { return Object.assign(document.createElement(tag), props) }
 
     function render() {
       shown = items;
       $('grid').replaceChildren(...shown.map((m, i) => {
-        const f = el('figure', {className: 'item'}); let o;
-        o = el('button', {className: 'open', type: 'button'}); o.setAttribute('aria-label', 'View larger');
-        const x = m.kind === 'video' ? el('video', {src: src(m) + '#t=0.1', preload: 'metadata', muted: true, playsInline: true}) : el('img', {src: src(m), loading: 'lazy', alt: 'Wedding photo'});
-        x.onerror = () => o.textContent = 'This file could not load here'; o.append(x); if (m.kind === 'video') o.append(el('div', {textContent: '▶ Video'})); o.onclick = () => show(i);
-        const c = el('figcaption', {className: 'cap'});
+        const f = el('figure', { className: 'item' }); let o;
+        o = el('button', { className: 'open', type: 'button' }); o.setAttribute('aria-label', 'View larger');
+        const x = m.kind === 'video' ? el('video', { src: src(m) + '#t=0.1', preload: 'metadata', muted: true, playsInline: true }) : el('img', { src: src(m), loading: 'lazy', alt: 'Wedding photo' });
+        x.onerror = () => o.textContent = 'This file could not load here'; o.append(x); if (m.kind === 'video') o.append(el('div', { textContent: '▶ Video' })); o.onclick = () => show(i);
+        const c = el('figcaption', { className: 'cap' });
         c.append(el('span'));
         if (admin || (me && m.by === me)) {
-          const d = el('button', {type: 'button', textContent: 'Delete'});
+          const d = el('button', { type: 'button', textContent: 'Delete' });
           d.onclick = async () => {
-            if (d.textContent === 'Delete') {d.textContent = 'Confirm delete?'; return }
-            try {await db.doc('memories/' + m.id).delete(); if (m.asset && assets) await assets.delete(m.asset)} catch (e) {say('Could not delete. Please try again.')}
+            if (d.textContent === 'Delete') { d.textContent = 'Confirm delete?'; return }
+            try { await db.doc('memories/' + m.id).delete(); if (m.asset && assets) await assets.delete(m.asset) } catch (e) { say('Could not delete. Please try again.') }
           }; c.append(d)
         }
         f.append(o); if (c.children.length > 1) f.append(c); return f
@@ -440,26 +440,26 @@
     function show(i) {
       const list = shown.filter(m => m.asset); let m = shown[i]; at = list.indexOf(m); draw(list); if (!$('box').open) $('box').showModal();
     }
-    function draw(list) {const m = list[at]; $('stage').replaceChildren(m.kind === 'video' ? el('video', {src: src(m), controls: true, playsInline: true}) : el('img', {src: src(m), alt: 'Wedding photo'})); $('boxNote').textContent = ''}
-    function step(d) {const l = shown.filter(m => m.asset); if (!l.length) return; at = (at + d + l.length) % l.length; draw(l)}
+    function draw(list) { const m = list[at]; $('stage').replaceChildren(m.kind === 'video' ? el('video', { src: src(m), controls: true, playsInline: true }) : el('img', { src: src(m), alt: 'Wedding photo' })); $('boxNote').textContent = '' }
+    function step(d) { const l = shown.filter(m => m.asset); if (!l.length) return; at = (at + d + l.length) % l.length; draw(l) }
     $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('close').onclick = () => $('box').close();
     $('box').onclose = () => $('stage').replaceChildren();
-    $('box').onkeydown = e => {if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1)};
+    $('box').onkeydown = e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1) };
     $('save').onclick = async () => {
       const m = shown.filter(x => x.asset)[at]; try {
         const b = await (await fetch(src(m))).blob();
-        const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); await downloads.save({filename: 'nikah-' + m.id + '.' + ext, data: b})
-      } catch (e) {$('boxNote').textContent = 'Download failed.'}
+        const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); await downloads.save({ filename: 'nikah-' + m.id + '.' + ext, data: b })
+      } catch (e) { $('boxNote').textContent = 'Download failed.' }
     };
 
     async function shrink(file) {
       if (file.type === 'image/gif') return file;
-      let bmp; try {bmp = await createImageBitmap(file, {imageOrientation: 'from-image'})} catch (e) {throw new Error('this photo format could not be opened. Convert it to JPG')}
-      const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)), c = el('canvas', {width: Math.round(bmp.width * k), height: Math.round(bmp.height * k)});
+      let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }) } catch (e) { throw new Error('this photo format could not be opened. Convert it to JPG') }
+      const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)), c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
       return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('the photo could not be processed')), 'image/jpeg', .85));
     }
-    const meta = () => ({by: me || '', at: Date.now()});
+    const meta = () => ({ by: me || '', at: Date.now() });
     let busy = false;
     async function upload(files) {
       if (busy || !assets || !db || !files.length) return; busy = true; $('pick').disabled = true;
@@ -472,24 +472,24 @@
           if (video && f.size > 20 * 1024 * 1024) throw new Error('video is over 20 MB. Please compress it');
           const blob = video ? f : await shrink(f);
           const r = await assets.upload(blob);
-          await db.collection('memories').doc().set({...base, kind: video ? 'video' : 'photo', asset: r.id}); n++;
-        } catch (e) {const why = {quota_or_state: 'storage is full', too_large: 'file is too large', unsupported_type: 'this file type is not supported', rate_limited: 'please wait a moment and try again'}[e.code] || (e.code ? 'upload failed' : e.message); bad.push(f.name + ': ' + why)}
+          await db.collection('memories').doc().set({ ...base, kind: video ? 'video' : 'photo', asset: r.id }); n++;
+        } catch (e) { const why = { quota_or_state: 'storage is full', too_large: 'file is too large', unsupported_type: 'this file type is not supported', rate_limited: 'please wait a moment and try again' }[e.code] || (e.code ? 'upload failed' : e.message); bad.push(f.name + ': ' + why) }
       }
       say(`${n} uploaded.` + (bad.length ? '\nNot uploaded:\n' + bad.join('\n') : '')); busy = false; $('pick').disabled = false; $('file').value = '';
     }
-    $('pick').onclick = () => $('file').click();
+    $('pick').onclick = () => { if (assets && db && canWrite) $('file').click(); else say($('noUp').textContent) };
     $('file').onchange = e => upload([...e.target.files]);
-    const dz = $('drop'); dz.ondragover = e => {e.preventDefault(); dz.classList.add('over')}; dz.ondragleave = () => dz.classList.remove('over');
-    dz.ondrop = e => {e.preventDefault(); dz.classList.remove('over'); upload([...e.dataTransfer.files])};
+    const dz = $('drop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over') }; dz.ondragleave = () => dz.classList.remove('over');
+    dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); upload([...e.dataTransfer.files]) };
     (async () => {
-      if (!window.claude) {$('noUp').textContent = 'Upload works only on the published website.'; return }
+      if (!window.claude) { $('noUp').textContent = 'Uploading is not available in this preview. Open the website from its claude.ai link while signed in.'; return }
       const [d, a, u, dl] = await Promise.all(['db', 'assets', 'user', 'downloads'].map(n => claude.use(n)));
       db = d; assets = a; downloads = dl;
-      if (u) {me = await u.id(); admin = await u.canEdit(); canWrite = (await u.can('data.write')) !== false}
-      if (!db) {$('noUp').textContent = 'Sign in to view and add to the album.'; return }
-      $('drop').hidden = !(assets && canWrite); $('save').hidden = !downloads;
+      if (u) { me = await u.id(); admin = await u.canEdit(); canWrite = (await u.can('data.write')) !== false }
+      if (!db) { $('noUp').textContent = 'Sign in to view and add to the album.'; return }
+      $('save').hidden = !downloads;
       $('noUp').hidden = !!(assets && canWrite); $('noUp').textContent = 'Your account cannot upload here. Please send your photos to the website owner.';
-      db.collection('memories').onSnapshot(s => {items = s.docs.map(x => ({...x.data(), id: x.id})).filter(x => x.asset).sort((a, b) => b.at - a.at); render()}, () => say('The album could not load. Please reopen the page.'));
+      db.collection('memories').onSnapshot(s => { items = s.docs.map(x => ({ ...x.data(), id: x.id })).filter(x => x.asset).sort((a, b) => b.at - a.at); render() }, () => say('The album could not load. Please reopen the page.'));
     })();
   </script>
 
